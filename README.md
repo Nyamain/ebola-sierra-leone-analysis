@@ -17,5 +17,6 @@ Source: https://bit.ly/view-ebola-data
 1. Open ebola_report.rmd.Rproj in RStudio
 2. Knit ebola_report.Rmd
 
+**Live report:** https://nyamain.github.io/ebola-sierra-leone-analysis/
 ## Author
 Cleophas Nyamai Ndolo
