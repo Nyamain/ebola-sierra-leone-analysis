@@ -1,0 +1,74 @@
+---
+title: "Ebola Sierra Leone Analysis"
+author: "Cleophas Nyamai Ndolo"
+date: "2026-12-18"
+output: prettydoc::html_pretty
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+if(!require(pacman)) install.packages("pacman")
+pacman::p_load(tidyverse, inspectdf, flextable, janitor, here)
+
+ebola_sierra_leone <- read_csv(here("data/ebola_sierra_leone (1).csv"))
+```
+
+## Introduction
+
+This report describes 200 Ebola cases in Sierra Leone by district, sex, case status and age.
+
+## Cases by district
+
+```{r district-table}
+district_tab <- tabyl(ebola_sierra_leone, district) |>
+  arrange(desc(n)) |>
+  adorn_pct_formatting()
+flextable(district_tab)
+```
+
+- Kailahun district recorded 155 cases, which is 77.5% of the total.
+- Kenema followed with 17% and Western Urban with 2%.
+- The top 3 districts account for 96.5% of all cases.
+
+## Categorical variables
+
+```{r categorical-plot, fig.width=10, fig.height=10}
+show_plot(inspect_cat(ebola_sierra_leone))
+```
+
+```{r sex-status-tables}
+flextable(tabyl(ebola_sierra_leone, sex) |> adorn_pct_formatting())
+flextable(tabyl(ebola_sierra_leone, status) |> adorn_pct_formatting())
+```
+
+- Of the 200 cases, 57% were female and 43% were male.
+- Most cases were confirmed (91%) and 9% were suspected.
+
+## Numeric variables
+
+```{r numeric-plot, fig.width=10, fig.height=12}
+show_plot(inspect_num(ebola_sierra_leone))
+```
+
+```{r age-summary}
+age_summary <- ebola_sierra_leone |>
+  summarize(n = sum(!is.na(age)),
+            missing = sum(is.na(age)),
+            mean = round(mean(age, na.rm = TRUE), 1),
+            median = median(age, na.rm = TRUE),
+            min = min(age, na.rm = TRUE),
+            max = max(age, na.rm = TRUE))
+flextable(age_summary)
+```
+
+- Age was recorded for 196 of 200 cases (2% missing).
+- The median age was 35 years and the mean was 33.8, so a typical case was a young to middle-aged adult.
+- Ages ranged from 1.8 to 80 years, so both young children and older adults were affected.
+- The mean and median are close, which suggests the age distribution is fairly symmetric.
+
+## Conclusion
+
+- The outbreak was concentrated in Kailahun, which holds over three quarters of the cases.
+- Slightly more cases were female, and most were confirmed.
+- Cases were mostly adults, with a median age of 35 years.
+- Limitation: these results describe this sample of 200 cases, not the whole epidemic, and age is missing for 4 cases.
